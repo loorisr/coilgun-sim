@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur de coilgun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<section class="band">
+<h1>Simulateur de coilgun multi-étages</h1>
+<p class="sub">Décharge de condensateurs dans des bobines successives, avec saturation du fer et freinage par rappel. Réglez les paramètres ou laissez l'optimiseur chercher le meilleur rendement.</p>
+<div class="fig" id="barrelBox"><svg id="barrel" role="img" aria-label="Coupe du tube, des bobines et du projectile"></svg></div>
+<div class="row" style="margin-top:10px"><button class="ghost" id="play">Rejouer le tir</button><span class="note" id="geo"></span></div>
+<div class="res" id="res"></div>
+</section>
+
+<section class="band">
+<div class="grid" id="form"></div>
+<fieldset style="margin-top:22px"><legend>Optimisation automatique</legend>
+<p class="note">Maximise le rendement (énergie cinétique ÷ énergie stockée), étage par étage puis sur l'ensemble. L'énergie (tension, capacité, nombre d'étages) et le diamètre du projectile restent fixés par vous.</p>
+<div class="row" role="radiogroup" aria-label="Mode"><label class="chk"><input type="radio" name="mode" value="all" checked>Tout optimiser</label><label class="chk"><input type="radio" name="mode" value="custom">Personnalisé</label></div>
+<div class="row" id="optChk" hidden></div>
+<div class="grid" id="cons" style="margin-top:6px"></div>
+<div class="row" style="margin-top:12px"><button id="run">Optimiser</button><button class="ghost" id="stop" disabled>Arrêter</button><span class="note" id="optMsg"></span></div>
+<div class="bar"><i id="prog"></i></div>
+</fieldset>
+</section>
+
+<section class="band">
+<h2>Étage par étage</h2>
+<div class="row" style="margin-bottom:10px"><button class="ghost" id="copy1">Copier la bobine 1 sur tous les étages</button></div>
+<p class="note">Capteur : distance entre le nez du projectile et l'entrée de la bobine au moment du déclenchement (négatif = projectile déjà engagé). Coupure IGBT : position du centre du projectile par rapport au centre de la bobine.</p>
+<div class="scroll"><table class="stack" id="stages"></table></div>
+</section>
+
+<section class="band">
+<h2>Traces</h2>
+<div class="charts"><div><div class="fig chart"><svg id="cv"></svg></div><p class="note">Vitesse du projectile (m/s) en fonction du temps (ms)</p></div>
+<div><div class="fig chart"><svg id="ci"></svg></div><p class="note">Courant dans chaque bobine (A) en fonction du temps (ms)</p></div></div>
+</section>
+
+<section class="band">
+<details><summary>Modèle et limites</summary>
+<p class="note">Circuit RLC par étage avec diode de roue libre ; en mode IGBT, le courant est coupé et dissipé dans un écrêteur. Inductance à vide par la formule de Wheeler (multicouche) ; l'augmentation due au projectile dépend de sa perméabilité effective (limitée par le champ démagnétisant, donc par son rapport longueur/diamètre) et de son remplissage. La force vaut ½·I²·dL/dz, avec une saturation à B<sub>sat</sub> qui la plafonne aux forts courants. Pas de frottement, pas d'inductance mutuelle entre étages, pas de courants de Foucault. Les résultats sont des ordres de grandeur (±30 %) : pour un dimensionnement fin, valider avec FEMM.</p>
+<p class="note">Sécurité : les condensateurs chargés à plusieurs centaines de volts restent dangereux même débranchés ; prévoir une résistance de décharge et ne jamais viser une personne ou un animal.</p>
+</details>
+</section>
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body></html>
